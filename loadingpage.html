@@ -1,0 +1,349 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Generating Cluster Visualization - Research Paper Recommendation System</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&family=Roboto+Slab:wght@300;400;500;600;700&display=swap');
+
+        :root {
+            --primary: #432a60;
+            --secondary: #6C63FF;
+            --accent1: #C62E65;
+            --accent2: #36D1DC;
+            --light: #f8f9fa;
+            --dark: #343a40;
+            --gray: #6c757d;
+            --card-hover: #3c2f3f;
+            --transition: all 0.3s ease;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Poppins', sans-serif;
+            background: linear-gradient(135deg, #1a1f35 0%, #2a3149 100%);
+            color: var(--light);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            overflow: hidden;
+        }
+
+        .header {
+            position: absolute;
+            top: 0;
+            width: 100%;
+            background: linear-gradient(120deg, var(--primary) 0%, #5c4296 100%);
+            color: white;
+            padding: 1rem 2rem;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.15);
+            z-index: 100;
+        }
+
+        .header-content {
+            max-width: 1200px;
+            margin: 0 auto;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 0.8rem;
+        }
+
+        .logo i {
+            font-size: 1.8rem;
+            color: var(--accent2);
+        }
+
+        .logo h1 {
+            font-family: 'Roboto Slab', serif;
+            font-weight: 700;
+            font-size: 1.5rem;
+        }
+
+        .loading-container {
+            text-align: center;
+            padding: 3rem;
+            background: rgba(255, 255, 255, 0.05);
+            backdrop-filter: blur(10px);
+            border-radius: 20px;
+            box-shadow: 0 15px 35px rgba(0, 0, 0, 0.2);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            max-width: 600px;
+            width: 90%;
+        }
+
+        .loading-icon {
+            font-size: 4rem;
+            color: var(--accent2);
+            margin-bottom: 1.5rem;
+        }
+
+        .loading-title {
+            font-family: 'Roboto Slab', serif;
+            font-size: 2rem;
+            margin-bottom: 1rem;
+            color: white;
+            background: linear-gradient(to right, var(--accent2), var(--secondary));
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+        }
+
+        .loading-text {
+            font-size: 1.1rem;
+            color: rgba(255, 255, 255, 0.8);
+            margin-bottom: 2rem;
+            line-height: 1.6;
+        }
+
+        .progress-container {
+            width: 100%;
+            height: 8px;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 4px;
+            overflow: hidden;
+            margin-bottom: 2rem;
+        }
+
+        .progress-bar {
+            height: 100%;
+            width: 0%;
+            background: linear-gradient(90deg, var(--accent2), var(--secondary));
+            border-radius: 4px;
+            transition: width 0.3s ease;
+            animation: progressAnimation 2s infinite;
+        }
+
+        .loading-details {
+            background: rgba(255, 255, 255, 0.03);
+            padding: 1.5rem;
+            border-radius: 12px;
+            margin-top: 1.5rem;
+            text-align: left;
+        }
+
+        .loading-details h3 {
+            font-family: 'Roboto Slab', serif;
+            margin-bottom: 1rem;
+            color: var(--accent2);
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .detail-item {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 0.8rem;
+            color: rgba(255, 255, 255, 0.8);
+        }
+
+        .detail-label {
+            font-weight: 500;
+        }
+
+        .detail-value {
+            color: var(--accent2);
+        }
+
+        .footer {
+            position: absolute;
+            bottom: 0;
+            width: 100%;
+            background: linear-gradient(120deg, var(--primary) 0%, #5c4296 100%);
+            color: white;
+            padding: 1.5rem;
+            text-align: center;
+        }
+
+        .footer p {
+            opacity: 0.8;
+            font-size: 0.9rem;
+        }
+
+        @keyframes progressAnimation {
+            0% {
+                width: 0%;
+            }
+            50% {
+                width: 70%;
+            }
+            100% {
+                width: 100%;
+            }
+        }
+
+        @keyframes pulse {
+            0% {
+                transform: scale(1);
+                opacity: 1;
+            }
+            50% {
+                transform: scale(1.05);
+                opacity: 0.7;
+            }
+            100% {
+                transform: scale(1);
+                opacity: 1;
+            }
+        }
+
+        .loading-icon {
+            animation: pulse 2s infinite;
+        }
+
+        @media (max-width: 768px) {
+            .header-content {
+                flex-direction: column;
+                text-align: center;
+                gap: 0.5rem;
+            }
+
+            .logo h1 {
+                font-size: 1.3rem;
+            }
+
+            .loading-container {
+                padding: 2rem;
+            }
+
+            .loading-title {
+                font-size: 1.7rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <header class="header">
+        <div class="header-content">
+            <div class="logo">
+                <i class="fas fa-project-diagram"></i>
+                <h1>Research Paper Clusters</h1>
+            </div>
+        </div>
+    </header>
+
+    <div class="loading-container">
+        <div class="loading-icon">
+            <i class="fas fa-circle-notch"></i>
+        </div>
+
+        <h2 class="loading-title">Generating Cluster Visualization</h2>
+
+        <p class="loading-text">We're analyzing relationships between research papers and creating an interactive visualization. This may take a few moments.</p>
+
+        <div class="progress-container">
+            <div class="progress-bar"></div>
+        </div>
+
+        <div class="loading-details">
+            <h3><i class="fas fa-info-circle"></i> Process Details</h3>
+
+            <div class="detail-item">
+                <span class="detail-label">Paper ID:</span>
+                <span class="detail-value">{{ rid }}</span>
+            </div>
+
+            <div class="detail-item">
+                <span class="detail-label">Status:</span>
+                <span class="detail-value" id="status">Initializing</span>
+            </div>
+
+            <div class="detail-item">
+                <span class="detail-label">Processing:</span>
+                <span class="detail-value" id="process-step">Loading paper data</span>
+            </div>
+        </div>
+    </div>
+
+    <div class="footer">
+        <p>&copy; 2025 Research Paper Recommendation System | Final Year Project</p>
+    </div>
+
+    <script>
+        let graph;
+        let statusElement = document.getElementById('status');
+        let processStepElement = document.getElementById('process-step');
+        let progressBar = document.querySelector('.progress-bar');
+
+        // Simulate progress updates
+        const steps = [
+            "Loading paper data",
+            "Analyzing citations",
+            "Identifying relationships",
+            "Building cluster model",
+            "Generating visualization",
+            "Finalizing"
+        ];
+
+        let currentStep = 0;
+        const updateInterval = setInterval(() => {
+            if (currentStep < steps.length) {
+                processStepElement.textContent = steps[currentStep];
+                progressBar.style.width = `${(currentStep + 1) * (100 / steps.length)}%`;
+                currentStep++;
+            }
+        }, 800);
+
+        function navigate() {
+            clearInterval(updateInterval);
+            statusElement.textContent = "Complete";
+            processStepElement.textContent = "Redirecting to visualization";
+            progressBar.style.width = "100%";
+            progressBar.style.animation = "none";
+
+            // Short delay before redirecting to show completion
+            setTimeout(() => {
+                window.location.href = "{{url_for('final_graph',graph=graph)}}";
+            }, 800);
+        }
+
+        function loadSlowUrl() {
+            statusElement.textContent = "Processing";
+
+            fetch("{{url_for('recocluster',id=rid)}}")
+                .then(function(response) {
+                    if (!response.ok) {
+                        throw new Error('Network response was not ok');
+                    }
+                    return response.json();
+                })
+                .then(function(data) {
+                    graph = encodeURIComponent(data.graph_html);
+                    navigate();
+                })
+                .catch(function(error) {
+                    console.error('Error:', error);
+                    statusElement.textContent = "Error";
+                    processStepElement.textContent = "Failed to generate visualization. Please try again.";
+                    clearInterval(updateInterval);
+
+                    // Show error message
+                    const errorMessage = document.createElement('p');
+                    errorMessage.textContent = "Error: " + error.message;
+                    errorMessage.style.color = "#ff6b6b";
+                    errorMessage.style.marginTop = "1rem";
+                    document.querySelector('.loading-details').appendChild(errorMessage);
+                });
+        }
+
+        // Start the process after a brief delay to show the initial state
+        setTimeout(loadSlowUrl, 1500);
+    </script>
+</body>
+</html>

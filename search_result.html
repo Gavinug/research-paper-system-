@@ -1,0 +1,587 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Search Results - Research Paper Recommendation System</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&family=Roboto+Slab:wght@300;400;500;600;700&display=swap');
+
+        :root {
+            --primary: #432a60;
+            --secondary: #6C63FF;
+            --accent1: #C62E65;
+            --accent2: #36D1DC;
+            --light: #f8f9fa;
+            --dark: #343a40;
+            --gray: #6c757d;
+            --card-hover: #3c2f3f;
+            --transition: all 0.3s ease;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Poppins', sans-serif;
+            background: linear-gradient(135deg, #1a1f35 0%, #2a3149 100%);
+            color: var(--light);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            overflow-x: hidden;
+        }
+
+        .header {
+            background: linear-gradient(120deg, var(--primary) 0%, #5c4296 100%);
+            color: white;
+            padding: 1.5rem 2rem;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.15);
+            position: relative;
+            z-index: 100;
+        }
+
+        .header-content {
+            max-width: 1200px;
+            margin: 0 auto;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 0.8rem;
+        }
+
+        .logo i {
+            font-size: 2.2rem;
+            color: var(--accent2);
+        }
+
+        .logo h1 {
+            font-family: 'Roboto Slab', serif;
+            font-weight: 700;
+            font-size: 1.8rem;
+        }
+
+        .nav {
+            display: flex;
+            gap: 1.5rem;
+        }
+
+        .nav a {
+            color: rgba(255, 255, 255, 0.85);
+            text-decoration: none;
+            font-weight: 500;
+            transition: var(--transition);
+            padding: 0.5rem 0.8rem;
+            border-radius: 4px;
+        }
+
+        .nav a:hover, .nav a.active {
+            color: white;
+            background: rgba(255, 255, 255, 0.1);
+        }
+
+        .hero {
+            text-align: center;
+            padding: 2rem 1rem;
+            margin-top: 1rem;
+        }
+
+        .hero h2 {
+            font-family: 'Roboto Slab', serif;
+            font-size: 2.5rem;
+            margin-bottom: 1rem;
+            color: var(--light);
+            background: linear-gradient(to right, var(--accent2), var(--secondary));
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+        }
+
+        .search-info {
+            max-width: 1200px;
+            margin: 1rem auto;
+            padding: 1.5rem;
+            background: rgba(255, 255, 255, 0.05);
+            backdrop-filter: blur(10px);
+            border-radius: 16px;
+            text-align: center;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 1rem;
+        }
+
+        .search-info h3 {
+            font-family: 'Roboto Slab', serif;
+            margin-bottom: 0.5rem;
+            color: var(--accent2);
+        }
+
+        .search-stats {
+            display: flex;
+            gap: 1.5rem;
+        }
+
+        .stat {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        .stat-value {
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: var(--accent2);
+        }
+
+        .stat-label {
+            font-size: 0.9rem;
+            color: rgba(255, 255, 255, 0.7);
+        }
+
+        .filter-controls {
+            display: flex;
+            gap: 1rem;
+            align-items: center;
+        }
+
+        .filter-select {
+            padding: 0.6rem 1rem;
+            border-radius: 8px;
+            border: none;
+            background: rgba(255, 255, 255, 0.1);
+            color: white;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .card-container {
+            max-width: 1200px;
+            margin: 2rem auto;
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(500px, 1fr));
+            gap: 2rem;
+            padding: 0 1rem;
+        }
+
+        .card {
+            background: rgba(255, 255, 255, 0.05);
+            backdrop-filter: blur(10px);
+            border-radius: 16px;
+            padding: 2rem;
+            transition: var(--transition);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.15);
+            position: relative;
+        }
+
+        .card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 15px 35px rgba(0, 0, 0, 0.2);
+            background: rgba(255, 255, 255, 0.08);
+        }
+
+        .card-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            margin-bottom: 1.5rem;
+        }
+
+        .card-title {
+            font-family: 'Roboto Slab', serif;
+            font-size: 1.4rem;
+            color: white;
+            margin-right: 1rem;
+            flex: 1;
+        }
+
+        .card-id {
+            background: var(--primary);
+            color: white;
+            padding: 0.4rem 0.8rem;
+            border-radius: 50px;
+            font-size: 0.9rem;
+            font-weight: 600;
+        }
+
+        .card-details {
+            margin-bottom: 1.5rem;
+        }
+
+        .card-detail {
+            display: flex;
+            align-items: center;
+            gap: 0.8rem;
+            margin-bottom: 0.8rem;
+            color: rgba(255, 255, 255, 0.8);
+        }
+
+        .card-detail i {
+            color: var(--accent2);
+            width: 20px;
+        }
+
+        .card-actions {
+            display: flex;
+            justify-content: space-between;
+            gap: 1rem;
+        }
+
+        .card-button {
+            flex: 1;
+            padding: 0.8rem 1rem;
+            border-radius: 8px;
+            text-decoration: none;
+            text-align: center;
+            font-weight: 600;
+            transition: var(--transition);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.5rem;
+            font-size: 0.9rem;
+        }
+
+        .primary-btn {
+            background: linear-gradient(120deg, var(--secondary) 0%, #837dff 100%);
+            color: white;
+        }
+
+        .secondary-btn {
+            background: rgba(255, 255, 255, 0.1);
+            color: white;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+        }
+
+        .tertiary-btn {
+            background: rgba(198, 46, 101, 0.2);
+            color: white;
+            border: 1px solid rgba(198, 46, 101, 0.3);
+        }
+
+        .card-button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.2);
+        }
+
+        .pagination {
+            display: flex;
+            justify-content: center;
+            gap: 1rem;
+            margin: 2rem auto;
+        }
+
+        .pagination-button {
+            padding: 0.8rem 1.5rem;
+            background: rgba(255, 255, 255, 0.1);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: var(--transition);
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .pagination-button:hover {
+            background: rgba(255, 255, 255, 0.2);
+        }
+
+        .pagination-info {
+            display: flex;
+            align-items: center;
+            color: rgba(255, 255, 255, 0.8);
+        }
+
+        .no-results {
+            max-width: 1200px;
+            margin: 3rem auto;
+            padding: 3rem;
+            text-align: center;
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 16px;
+        }
+
+        .no-results i {
+            font-size: 4rem;
+            color: var(--accent2);
+            margin-bottom: 1.5rem;
+        }
+
+        .no-results h3 {
+            font-family: 'Roboto Slab', serif;
+            font-size: 1.8rem;
+            margin-bottom: 1rem;
+            color: white;
+        }
+
+        .no-results p {
+            color: rgba(255, 255, 255, 0.7);
+            margin-bottom: 2rem;
+        }
+
+        .footer {
+            background: linear-gradient(120deg, var(--primary) 0%, #5c4296 100%);
+            color: white;
+            padding: 2.5rem 1rem;
+            margin-top: auto;
+        }
+
+        .footer-content {
+            max-width: 1200px;
+            margin: 0 auto;
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: space-between;
+            gap: 2rem;
+        }
+
+        .footer-section {
+            flex: 1;
+            min-width: 250px;
+        }
+
+        .footer-section h3 {
+            font-family: 'Roboto Slab', serif;
+            margin-bottom: 1.2rem;
+            font-size: 1.3rem;
+        }
+
+        .footer-section p {
+            margin-bottom: 1rem;
+            opacity: 0.9;
+        }
+
+        .footer-bottom {
+            text-align: center;
+            padding-top: 2rem;
+            margin-top: 2rem;
+            border-top: 1px solid rgba(255, 255, 255, 0.1);
+            opacity: 0.8;
+        }
+
+        @media (max-width: 1100px) {
+            .card-container {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        @media (max-width: 768px) {
+            .header-content {
+                flex-direction: column;
+                text-align: center;
+                gap: 1rem;
+            }
+
+            .nav {
+                flex-wrap: wrap;
+                justify-content: center;
+            }
+
+            .hero h2 {
+                font-size: 2rem;
+            }
+
+            .search-info {
+                flex-direction: column;
+            }
+
+            .card-actions {
+                flex-direction: column;
+            }
+
+            .card-title {
+                font-size: 1.2rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <header class="header">
+        <div class="header-content">
+            <div class="logo">
+                <i class="fas fa-search"></i>
+                <h1>Research Paper Search</h1>
+            </div>
+            <nav class="nav">
+                <a href="{{url_for('home')}}">Home</a>
+                <a href="{{url_for('searchname')}}" class="active">Search</a>
+                <a href="{{url_for('search_byid')}}">Paper Details</a>
+                <a href="{{url_for('recommend')}}">Recommendations</a>
+                <a href="#">Clusters</a>
+            </nav>
+        </div>
+    </header>
+
+    <section class="hero">
+        <h2>Search Results</h2>
+        <p>Papers matching your search criteria</p>
+    </section>
+
+    <div class="search-info">
+        <div>
+            <h3>Search Query: "{{name}}"</h3>
+            <p>Found {{props|length}} matching papers</p>
+        </div>
+
+        <div class="search-stats">
+            <div class="stat">
+                <span class="stat-value">{{props|length}}</span>
+                <span class="stat-label">Results</span>
+            </div>
+            <div class="stat">
+                <span class="stat-value">0.4s</span>
+                <span class="stat-label">Search Time</span>
+            </div>
+        </div>
+
+        <div class="filter-controls">
+            <select class="filter-select" id="sort-by">
+                <option value="relevance">Sort by Relevance</option>
+                <option value="date">Sort by Date</option>
+                <option value="citations">Sort by Citations</option>
+            </select>
+            <select class="filter-select" id="filter-by">
+                <option value="all">All Categories</option>
+                <option value="cs">Computer Science</option>
+                <option value="math">Mathematics</option>
+                <option value="physics">Physics</option>
+            </select>
+        </div>
+    </div>
+
+    <div class="card-container">
+        {% if props|length > 0 %}
+            {% for i in props %}
+            <div class="card">
+                <div class="card-header">
+                    <h3 class="card-title">{{ props[i].title}}</h3>
+                    <span class="card-id">ID: {{props[i].id}}</span>
+                </div>
+
+                <div class="card-details">
+                    <div class="card-detail">
+                        <i class="fas fa-user-edit"></i>
+                        <span>Authors: {{props[i].authors}}</span>
+                    </div>
+
+                    <div class="card-detail">
+                        <i class="fas fa-tags"></i>
+                        <span>Categories: {{props[i].categories}}</span>
+                    </div>
+
+                    <div class="card-detail">
+                        <i class="fas fa-calendar-alt"></i>
+                        <span>Published: 2021</span>
+                    </div>
+                </div>
+
+                <div class="card-actions">
+                    <a href="{{url_for('paper_info',rid=props[i].id)}}" class="card-button primary-btn">
+                        <i class="fas fa-info-circle"></i> Details
+                    </a>
+                    <a href="{{url_for('recocluster',id=props[i].id)}}" class="card-button secondary-btn">
+                        <i class="fas fa-project-diagram"></i> Cluster
+                    </a>
+                    <a href="{{url_for('rec_results',rid=props[i].id,n=10)}}" class="card-button tertiary-btn">
+                        <i class="fas fa-lightbulb"></i> Similar
+                    </a>
+                </div>
+            </div>
+            {% endfor %}
+        {% else %}
+            <div class="no-results">
+                <i class="fas fa-search"></i>
+                <h3>No Results Found</h3>
+                <p>We couldn't find any papers matching "{{name}}". Try different keywords or browse by category.</p>
+                <a href="{{url_for('searchname')}}" class="card-button primary-btn">
+                    <i class="fas fa-search"></i> Search Again
+                </a>
+            </div>
+        {% endif %}
+    </div>
+
+    {% if props|length > 0 %}
+    <div class="pagination">
+        <button class="pagination-button">
+            <i class="fas fa-chevron-left"></i> Previous
+        </button>
+        <div class="pagination-info">
+            Page 1 of 3
+        </div>
+        <button class="pagination-button">
+            Next <i class="fas fa-chevron-right"></i>
+        </button>
+    </div>
+    {% endif %}
+
+    <footer class="footer">
+        <div class="footer-content">
+            <div class="footer-section">
+                <h3>About Us</h3>
+                <p>We provide intelligent research paper recommendations to help academics and researchers discover relevant literature efficiently.</p>
+            </div>
+
+            <div class="footer-section">
+                <h3>Quick Links</h3>
+                <p><a href="{{url_for('home')}}" style="color: white;">Home</a></p>
+                <p><a href="{{url_for('searchname')}}" style="color: white;">Search Papers</a></p>
+                <p><a href="{{url_for('recommend')}}" style="color: white;">Recommendations</a></p>
+            </div>
+
+            <div class="footer-section">
+                <h3>Contact</h3>
+                <p><i class="fas fa-envelope"></i> Nakibingegavin@gmail.com</p>
+                <p><i class="fas fa-phone"></i> +91 9904880267</p>
+                <p><i class="fas fa-map-marker-alt"></i> Marwadi University</p>
+            </div>
+        </div>
+
+        <div class="footer-bottom">
+            <p>&copy; 2025 Research Paper Recommendation System | Final Year Project</p>
+        </div>
+    </footer>
+
+    <script>
+        // Simple animation for card entrance
+        document.addEventListener('DOMContentLoaded', function() {
+            const cards = document.querySelectorAll('.card');
+            cards.forEach((card, index) => {
+                card.style.opacity = '0';
+                card.style.transform = 'translateY(20px)';
+                setTimeout(() => {
+                    card.style.transition = 'opacity 0.5s ease, transform 0.5s ease';
+                    card.style.opacity = '1';
+                    card.style.transform = 'translateY(0)';
+                }, 100 + (index * 100));
+            });
+
+            // Filter functionality
+            const sortSelect = document.getElementById('sort-by');
+            const filterSelect = document.getElementById('filter-by');
+
+            sortSelect.addEventListener('change', function() {
+                // In a real implementation, this would sort the results
+                console.log('Sorting by:', this.value);
+            });
+
+            filterSelect.addEventListener('change', function() {
+                // In a real implementation, this would filter the results
+                console.log('Filtering by:', this.value);
+            });
+        });
+    </script>
+</body>
+</html>

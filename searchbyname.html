@@ -1,0 +1,367 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Search Research Papers</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&family=Roboto+Slab:wght@300;400;500;600;700&display=swap');
+        :root {
+            --primary: #432a60;
+            --secondary: #6C63FF;
+            --accent1: #C62E65;
+            --accent2: #36D1DC;
+            --light: #f8f9fa;
+            --dark: #343a40;
+            --gray: #6c757d;
+            --card-hover: #3c2f3f;
+            --transition: all 0.3s ease;
+        }
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        body {
+            font-family: 'Poppins', sans-serif;
+            background: linear-gradient(135deg, #1a1f35 0%, #2a3149 100%);
+            color: var(--light);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            overflow-x: hidden;
+        }
+        .header {
+            background: linear-gradient(120deg, var(--primary) 0%, #5c4296 100%);
+            color: white;
+            padding: 1.5rem 2rem;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.15);
+            position: relative;
+            z-index: 100;
+        }
+        .header-content {
+            max-width: 1200px;
+            margin: 0 auto;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 0.8rem;
+        }
+        .logo i {
+            font-size: 2.2rem;
+            color: var(--accent2);
+        }
+        .logo h1 {
+            font-family: 'Roboto Slab', serif;
+            font-weight: 700;
+            font-size: 1.8rem;
+        }
+        .nav {
+            display: flex;
+            gap: 1.5rem;
+        }
+        .nav a {
+            color: rgba(255, 255, 255, 0.85);
+            text-decoration: none;
+            font-weight: 500;
+            transition: var(--transition);
+            padding: 0.5rem 0.8rem;
+            border-radius: 4px;
+        }
+        .nav a:hover, .nav a.active {
+            color: white;
+            background: rgba(255, 255, 255, 0.1);
+        }
+        .hero {
+            text-align: center;
+            padding: 2rem 1rem;
+            margin-top: 2rem;
+        }
+        .hero h2 {
+            font-family: 'Roboto Slab', serif;
+            font-size: 2.5rem;
+            margin-bottom: 1rem;
+            color: var(--light);
+            background: linear-gradient(to right, var(--accent2), var(--secondary));
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+        }
+        .hero p {
+            font-size: 1.1rem;
+            max-width: 700px;
+            margin: 0 auto 2rem;
+            color: rgba(255, 255, 255, 0.8);
+        }
+        .search-container {
+            max-width: 900px;
+            margin: 2rem auto;
+            padding: 2.5rem;
+            background: rgba(255, 255, 255, 0.05);
+            backdrop-filter: blur(10px);
+            border-radius: 20px;
+            box-shadow: 0 15px 35px rgba(0, 0, 0, 0.2);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+        .search-form {
+            display: flex;
+            flex-direction: column;
+            gap: 1.5rem;
+        }
+        .input-group {
+            display: flex;
+            flex-direction: column;
+            gap: 0.5rem;
+        }
+        .input-group label {
+            font-weight: 500;
+            color: var(--accent2);
+            font-size: 1.1rem;
+        }
+        .input-group input, .input-group select {
+            padding: 1.2rem 1.5rem;
+            font-size: 1.1rem;
+            border: none;
+            border-radius: 12px;
+            background: rgba(255, 255, 255, 0.1);
+            color: white;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            transition: var(--transition);
+        }
+        .input-group input:focus, .input-group select:focus {
+            outline: none;
+            border-color: var(--secondary);
+            background: rgba(255, 255, 255, 0.15);
+            box-shadow: 0 0 0 3px rgba(108, 99, 255, 0.2);
+        }
+        .input-group input::placeholder {
+            color: rgba(255, 255, 255, 0.6);
+        }
+        .form-row {
+            display: flex;
+            gap: 1.5rem;
+        }
+        .form-row .input-group {
+            flex: 1;
+        }
+        .search-button {
+            padding: 1.2rem 2.5rem;
+            background: linear-gradient(120deg, var(--secondary) 0%, #837dff 100%);
+            color: white;
+            border: none;
+            border-radius: 12px;
+            font-size: 1.2rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: var(--transition);
+            margin-top: 1rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.8rem;
+        }
+        .search-button:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 10px 20px rgba(108, 99, 255, 0.3);
+        }
+        .search-button:active {
+            transform: translateY(0);
+        }
+        .features {
+            max-width: 1200px;
+            margin: 3rem auto;
+            padding: 2rem;
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 2rem;
+        }
+        .feature {
+            background: rgba(255, 255, 255, 0.05);
+            padding: 2rem;
+            border-radius: 16px;
+            text-align: center;
+            transition: var(--transition);
+        }
+        .feature:hover {
+            transform: translateY(-5px);
+            background: rgba(255, 255, 255, 0.08);
+        }
+        .feature i {
+            font-size: 2.5rem;
+            color: var(--accent2);
+            margin-bottom: 1.5rem;
+        }
+        .feature h3 {
+            font-family: 'Roboto Slab', serif;
+            margin-bottom: 1rem;
+            color: white;
+        }
+        .feature p {
+            color: rgba(255, 255, 255, 0.7);
+        }
+        .footer {
+            background: linear-gradient(120deg, var(--primary) 0%, #5c4296 100%);
+            color: white;
+            padding: 2.5rem 1rem;
+            margin-top: auto;
+        }
+        .footer-content {
+            max-width: 1200px;
+            margin: 0 auto;
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: space-between;
+            gap: 2rem;
+        }
+        .footer-section {
+            flex: 1;
+            min-width: 250px;
+        }
+        .footer-section h3 {
+            font-family: 'Roboto Slab', serif;
+            margin-bottom: 1.2rem;
+            font-size: 1.3rem;
+        }
+        .footer-section p {
+            margin-bottom: 1rem;
+            opacity: 0.9;
+        }
+        .footer-bottom {
+            text-align: center;
+            padding-top: 2rem;
+            margin-top: 2rem;
+            border-top: 1px solid rgba(255, 255, 255, 0.1);
+            opacity: 0.8;
+        }
+        @media (max-width: 768px) {
+            .header-content {
+                flex-direction: column;
+                text-align: center;
+                gap: 1rem;
+            }
+            .nav {
+                flex-wrap: wrap;
+                justify-content: center;
+            }
+            .hero h2 {
+                font-size: 2rem;
+            }
+            .form-row {
+                flex-direction: column;
+                gap: 1rem;
+            }
+            .search-container {
+                margin: 1rem;
+                padding: 1.5rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <header class="header">
+        <div class="header-content">
+            <div class="logo">
+                <i class="fas fa-book-open"></i>
+                <h1>Research Paper Recommendation System</h1>
+            </div>
+            <nav class="nav">
+                <a href="{{url_for('home')}}">Home</a>
+                <a href="{{url_for('searchname')}}" class="active">Search</a>
+                <a href="{{url_for('search_byid')}}">Paper Details</a>
+                <a href="{{url_for('recommend')}}">Recommendations</a>
+            </nav>
+        </div>
+    </header>
+
+    <section class="hero">
+        <h2>Search Research Papers</h2>
+        <p>Find relevant academic papers by title, keywords, or topics from our comprehensive database</p>
+    </section>
+
+    <div class="search-container">
+        <form action="{{url_for('searchname')}}" class="search-form" method="post">
+            <input type="hidden" name="action" value="Enter"> <!-- Added hidden action field -->
+            <div class="input-group">
+                <label for="rname"><i class="fas fa-search"></i> Search Query</label>
+                <input type="text" name="rname" id="rname" placeholder="Enter paper title, keywords, or topics..." required>
+            </div>
+
+            <div class="form-row">
+                <div class="input-group">
+                    <label for="npapers"><i class="fas fa-list-ol"></i> Number of Results</label>
+                    <select name="npapers" id="npapers">
+                        <option value="5">5 Results</option>
+                        <option value="10" selected>10 Results</option>
+                        <option value="15">15 Results</option>
+                        <option value="20">20 Results</option>
+                    </select>
+                </div>
+
+                <div class="input-group">
+                    <label for="sort"><i class="fas fa-sort"></i> Sort By</label>
+                    <select name="sort" id="sort">
+                        <option value="relevance">Relevance</option>
+                        <option value="date">Publication Date</option>
+                        <option value="citations">Citation Count</option>
+                    </select>
+                </div>
+            </div>
+
+            <button type="submit" class="search-button">
+                <i class="fas fa-search"></i> Search Papers
+            </button>
+        </form>
+    </div>
+
+    <div class="features">
+        <div class="feature">
+            <i class="fas fa-database"></i>
+            <h3>Comprehensive Database</h3>
+            <p>Access thousands of research papers from various domains and publications</p>
+        </div>
+        <div class="feature">
+            <i class="fas fa-bolt"></i>
+            <h3>Fast Search</h3>
+            <p>Get results quickly with our optimized search algorithm</p>
+        </div>
+        <div class="feature">
+            <i class="fas fa-filter"></i>
+            <h3>Advanced Filtering</h3>
+            <p>Refine your search results by year, citations, and relevance</p>
+        </div>
+    </div>
+
+    <footer class="footer">
+        <div class="footer-content">
+            <div class="footer-section">
+                <h3>About Us</h3>
+                <p>We provide intelligent research paper recommendations to help academics and researchers discover relevant literature efficiently.</p>
+            </div>
+
+            <div class="footer-section">
+                <h3>Quick Links</h3>
+                <p><a href="{{url_for('home')}}" style="color: white;">Home</a></p>
+                <p><a href="{{url_for('search_byid')}}" style="color: white;">Paper Details</a></p>
+                <p><a href="{{url_for('recommend')}}" style="color: white;">Recommendations</a></p>
+            </div>
+
+            <div class="footer-section">
+                <h3>Contact</h3>
+                <p><i class="fas fa-envelope"></i> Nakibingegavin@gmail.com</p>
+                <p><i class="fas fa-phone"></i> +91 9904880267</p>
+                <p><i class="fas fa-map-marker-alt"></i> Marwadi University </p>
+            </div>
+        </div>
+
+        <div class="footer-bottom">
+            <p>&copy; 2025 Research Paper Recommendation System | Final Year Project</p>
+        </div>
+    </footer>
+</body>
+</html>

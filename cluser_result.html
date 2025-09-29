@@ -1,0 +1,457 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Research Paper Clusters Visualization</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&family=Roboto+Slab:wght@300;400;500;600;700&display=swap');
+
+        :root {
+            --primary: #432a60;
+            --secondary: #6C63FF;
+            --accent1: #C62E65;
+            --accent2: #36D1DC;
+            --light: #f8f9fa;
+            --dark: #343a40;
+            --gray: #6c757d;
+            --card-hover: #3c2f3f;
+            --transition: all 0.3s ease;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Poppins', sans-serif;
+            background: linear-gradient(135deg, #1a1f35 0%, #2a3149 100%);
+            color: var(--light);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            overflow-x: hidden;
+        }
+
+        .header {
+            background: linear-gradient(120deg, var(--primary) 0%, #5c4296 100%);
+            color: white;
+            padding: 1.5rem 2rem;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.15);
+            position: relative;
+            z-index: 100;
+        }
+
+        .header-content {
+            max-width: 1200px;
+            margin: 0 auto;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 0.8rem;
+        }
+
+        .logo i {
+            font-size: 2.2rem;
+            color: var(--accent2);
+        }
+
+        .logo h1 {
+            font-family: 'Roboto Slab', serif;
+            font-weight: 700;
+            font-size: 1.8rem;
+        }
+
+        .nav {
+            display: flex;
+            gap: 1.5rem;
+        }
+
+        .nav a {
+            color: rgba(255, 255, 255, 0.85);
+            text-decoration: none;
+            font-weight: 500;
+            transition: var(--transition);
+            padding: 0.5rem 0.8rem;
+            border-radius: 4px;
+        }
+
+        .nav a:hover, .nav a.active {
+            color: white;
+            background: rgba(255, 255, 255, 0.1);
+        }
+
+        .hero {
+            text-align: center;
+            padding: 2rem 1rem;
+            margin-top: 1rem;
+        }
+
+        .hero h2 {
+            font-family: 'Roboto Slab', serif;
+            font-size: 2.5rem;
+            margin-bottom: 1rem;
+            color: var(--light);
+            background: linear-gradient(to right, var(--accent2), var(--secondary));
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+        }
+
+        .hero p {
+            font-size: 1.1rem;
+            max-width: 800px;
+            margin: 0 auto 2rem;
+            color: rgba(255, 255, 255, 0.8);
+        }
+
+        .controls {
+            max-width: 1200px;
+            margin: 1rem auto;
+            padding: 1.5rem;
+            background: rgba(255, 255, 255, 0.05);
+            backdrop-filter: blur(10px);
+            border-radius: 16px;
+            display: flex;
+            justify-content: center;
+            gap: 1.5rem;
+            flex-wrap: wrap;
+        }
+
+        .control-group {
+            display: flex;
+            align-items: center;
+            gap: 0.8rem;
+        }
+
+        .control-group label {
+            font-weight: 500;
+            color: var(--accent2);
+        }
+
+        .control-group select {
+            padding: 0.8rem 1rem;
+            border-radius: 8px;
+            border: none;
+            background: rgba(255, 255, 255, 0.1);
+            color: white;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .graph-container {
+            max-width: 1200px;
+            margin: 1rem auto 3rem;
+            padding: 2rem;
+            background: rgba(255, 255, 255, 0.05);
+            backdrop-filter: blur(10px);
+            border-radius: 20px;
+            box-shadow: 0 15px 35px rgba(0, 0, 0, 0.2);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            min-height: 600px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .graph-content {
+            width: 100%;
+            height: 100%;
+            text-align: center;
+        }
+
+        .info-panel {
+            max-width: 1200px;
+            margin: 2rem auto;
+            padding: 2rem;
+            background: rgba(255, 255, 255, 0.05);
+            backdrop-filter: blur(10px);
+            border-radius: 16px;
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 2rem;
+        }
+
+        .info-card {
+            background: rgba(67, 42, 96, 0.3);
+            padding: 1.5rem;
+            border-radius: 12px;
+            transition: var(--transition);
+        }
+
+        .info-card:hover {
+            transform: translateY(-5px);
+            background: rgba(67, 42, 96, 0.4);
+        }
+
+        .info-card h3 {
+            font-family: 'Roboto Slab', serif;
+            margin-bottom: 1rem;
+            color: var(--accent2);
+            display: flex;
+            align-items: center;
+            gap: 0.8rem;
+        }
+
+        .info-card p {
+            color: rgba(255, 255, 255, 0.8);
+            line-height: 1.6;
+        }
+
+        .action-buttons {
+            display: flex;
+            justify-content: center;
+            gap: 1.5rem;
+            margin: 2rem auto;
+            flex-wrap: wrap;
+        }
+
+        .action-button {
+            padding: 1rem 2rem;
+            border-radius: 50px;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            gap: 0.8rem;
+            text-decoration: none;
+            transition: var(--transition);
+        }
+
+        .primary-btn {
+            background: linear-gradient(120deg, var(--secondary) 0%, #837dff 100%);
+            color: white;
+        }
+
+        .secondary-btn {
+            background: rgba(255, 255, 255, 0.1);
+            color: white;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+        }
+
+        .action-button:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 10px 20px rgba(0, 0, 0, 0.2);
+        }
+
+        .footer {
+            background: linear-gradient(120deg, var(--primary) 0%, #5c4296 100%);
+            color: white;
+            padding: 2.5rem 1rem;
+            margin-top: auto;
+        }
+
+        .footer-content {
+            max-width: 1200px;
+            margin: 0 auto;
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: space-between;
+            gap: 2rem;
+        }
+
+        .footer-section {
+            flex: 1;
+            min-width: 250px;
+        }
+
+        .footer-section h3 {
+            font-family: 'Roboto Slab', serif;
+            margin-bottom: 1.2rem;
+            font-size: 1.3rem;
+        }
+
+        .footer-section p {
+            margin-bottom: 1rem;
+            opacity: 0.9;
+        }
+
+        .footer-bottom {
+            text-align: center;
+            padding-top: 2rem;
+            margin-top: 2rem;
+            border-top: 1px solid rgba(255, 255, 255, 0.1);
+            opacity: 0.8;
+        }
+
+        @media (max-width: 768px) {
+            .header-content {
+                flex-direction: column;
+                text-align: center;
+                gap: 1rem;
+            }
+
+            .nav {
+                flex-wrap: wrap;
+                justify-content: center;
+            }
+
+            .hero h2 {
+                font-size: 2rem;
+            }
+
+            .controls {
+                flex-direction: column;
+                align-items: center;
+            }
+
+            .action-buttons {
+                flex-direction: column;
+                align-items: center;
+            }
+
+            .action-button {
+                width: 100%;
+                justify-content: center;
+            }
+        }
+    </style>
+</head>
+<body>
+    <header class="header">
+        <div class="header-content">
+            <div class="logo">
+                <i class="fas fa-project-diagram"></i>
+                <h1>Research Paper Clusters</h1>
+            </div>
+            <nav class="nav">
+                <a href="{{url_for('home')}}">Home</a>
+                <a href="{{url_for('searchname')}}">Search</a>
+                <a href="{{url_for('search_byid')}}">Paper Details</a>
+                <a href="{{url_for('recommend')}}">Recommendations</a>
+                <a href="#" class="active">Clusters</a>
+            </nav>
+        </div>
+    </header>
+
+    <section class="hero">
+        <h2>Research Paper Clusters Visualization</h2>
+        <p>Explore the relationships between research papers through our interactive cluster visualization. Discover patterns and connections in academic literature.</p>
+    </section>
+
+    <div class="controls">
+        <div class="control-group">
+            <label for="cluster-algorithm"><i class="fas fa-code-branch"></i> Clustering Algorithm</label>
+            <select id="cluster-algorithm">
+                <option value="kmeans">K-Means</option>
+                <option value="dbscan">DBSCAN</option>
+                <option value="hierarchical">Hierarchical</option>
+            </select>
+        </div>
+
+        <div class="control-group">
+            <label for="color-scheme"><i class="fas fa-palette"></i> Color Scheme</label>
+            <select id="color-scheme">
+                <option value="default">Default</option>
+                <option value="pastel">Pastel</option>
+                <option value="vibrant">Vibrant</option>
+            </select>
+        </div>
+
+        <div class="control-group">
+            <label for="node-size"><i class="fas fa-expand-arrows-alt"></i> Node Size</label>
+            <select id="node-size">
+                <option value="uniform">Uniform</option>
+                <option value="by-citations">By Citations</option>
+                <option value="by-year">By Publication Year</option>
+            </select>
+        </div>
+    </div>
+
+    <div class="graph-container">
+        <div class="graph-content">
+            {{ graph|safe }}
+        </div>
+    </div>
+
+    <div class="action-buttons">
+        <button class="action-button primary-btn" onclick="downloadGraph()">
+            <i class="fas fa-download"></i> Download Visualization
+        </button>
+        <a href="{{url_for('recommend')}}" class="action-button secondary-btn">
+            <i class="fas fa-lightbulb"></i> Get Recommendations
+        </a>
+        <button class="action-button secondary-btn" onclick="window.history.back()">
+            <i class="fas fa-arrow-left"></i> Back to Previous
+        </button>
+    </div>
+
+    <div class="info-panel">
+        <div class="info-card">
+            <h3><i class="fas fa-info-circle"></i> About Clustering</h3>
+            <p>Our algorithm groups research papers based on content similarity, citation patterns, and metadata. Each cluster represents papers with shared characteristics.</p>
+        </div>
+
+        <div class="info-card">
+            <h3><i class="fas fa-lightbulb"></i> How to Interpret</h3>
+            <p>Nodes represent individual papers. Colors indicate different clusters. Larger nodes typically represent more influential papers. Distance indicates similarity.</p>
+        </div>
+
+        <div class="info-card">
+            <h3><i class="fas fa-mouse-pointer"></i> Interaction</h3>
+            <p>Hover over nodes to see paper titles. Click to view details. Use your mouse wheel to zoom in/out. Click and drag to pan around the visualization.</p>
+        </div>
+    </div>
+
+    <footer class="footer">
+        <div class="footer-content">
+            <div class="footer-section">
+                <h3>About Us</h3>
+                <p>We provide intelligent research paper recommendations to help academics and researchers discover relevant literature efficiently.</p>
+            </div>
+
+            <div class="footer-section">
+                <h3>Quick Links</h3>
+                <p><a href="{{url_for('home')}}" style="color: white;">Home</a></p>
+                <p><a href="{{url_for('searchname')}}" style="color: white;">Search Papers</a></p>
+                <p><a href="{{url_for('recommend')}}" style="color: white;">Recommendations</a></p>
+            </div>
+
+            <div class="footer-section">
+                <h3>Contact</h3>
+                <p><i class="fas fa-envelope"></i> Nakibingegavin@gmail.com</p>
+                <p><i class="fas fa-phone"></i> +91990480267</p>
+                <p><i class="fas fa-map-marker-alt"></i> Marwadi University </p>
+            </div>
+        </div>
+
+        <div class="footer-bottom">
+            <p>&copy; 2025 Research Paper Recommendation System | Final Year Project</p>
+        </div>
+    </footer>
+
+    <script>
+        function downloadGraph() {
+            // In a real implementation, this would export the graph visualization
+            alert("Export functionality would be implemented here. This could download the graph as PNG, SVG, or PDF.");
+        }
+
+        // Add interactivity to control elements
+        document.addEventListener('DOMContentLoaded', function() {
+            const algorithmSelect = document.getElementById('cluster-algorithm');
+            const colorSelect = document.getElementById('color-scheme');
+            const sizeSelect = document.getElementById('node-size');
+
+            algorithmSelect.addEventListener('change', updateVisualization);
+            colorSelect.addEventListener('change', updateVisualization);
+            sizeSelect.addEventListener('change', updateVisualization);
+
+            function updateVisualization() {
+                // In a real implementation, this would update the graph based on selections
+                console.log("Visualization update requested with:", {
+                    algorithm: algorithmSelect.value,
+                    color: colorSelect.value,
+                    size: sizeSelect.value
+                });
+            }
+        });
+    </script>
+</body>
+</html>
